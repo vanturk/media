@@ -218,6 +218,41 @@
   .toast b { color: var(--guide); font-weight: 600; }
   @media (prefers-color-scheme: dark) { .toast b { color: var(--hit); } }
 
+  /* Fonts and icons */
+  .cat .thumb .glyph {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 20px; font-weight: 650; font-stretch: 110%; color: var(--ink); background: var(--sheet);
+    filter: grayscale(1); opacity: .7;
+  }
+  @media (prefers-color-scheme: dark) { .cat .thumb .glyph { color: #1B2430; } }
+  .search {
+    font: inherit; font-size: 14px; color: var(--ink);
+    background: transparent; border: 1px solid var(--crop); border-radius: 999px;
+    padding: 4px 12px; width: min(240px, 100%);
+  }
+  .search::placeholder { color: var(--ink-soft); }
+  [hidden] { display: none !important; }
+  section .note { margin: -8px 0 18px; max-width: 68ch; font-size: 14px; color: var(--ink-soft); }
+  .grid[data-shape="font"] { --min: 260px; gap: 12px; }
+  .grid[data-shape="icon"] { --min: 104px; gap: 18px 14px; }
+  .font {
+    all: unset; position: relative; display: grid; gap: 4px; cursor: copy;
+    padding: 16px 18px 14px; background: var(--tile); min-width: 0;
+  }
+  .font b {
+    font-size: 28px; font-weight: 400; line-height: 1.2;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .font span { font-size: 14px; color: var(--ink-soft); }
+  .font:hover .crop, .font:focus-visible .crop, .font.copied .crop { opacity: 1; }
+  .font:focus-visible { outline: none; }
+  .font:focus-visible .crop i, .font.copied .crop i { border-color: var(--hit); }
+  .ico {
+    position: absolute; inset: 0; margin: auto; width: 32px; height: 32px;
+    background: var(--ink);
+    -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat;
+  }
+
   .empty, .error { color: var(--ink-soft); margin-top: 48px; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -236,9 +271,10 @@
   </div>
   <div class="about">
     <p class="intro">
-      Placeholder images, video and SVGs for prototypes. <strong>Click any file to copy it</strong>
-      as a URL, an HTML tag, a CSS background or, for SVGs, the markup itself. Everything is also listed in
-      <a href="manifest.json">manifest.json</a>.
+      Placeholder images, video and SVGs for prototypes, plus fonts and icons. <strong>Click anything to copy it</strong>
+      as a URL, an HTML tag, a CSS rule or the SVG markup itself. Files are listed in
+      <a href="manifest.json">manifest.json</a>, fonts in <a href="fonts/fonts.json">fonts.json</a> and icons in
+      <a href="icons/phosphor.json">phosphor.json</a>.
     </p>
     <p class="kit">
       <span>Starter stylesheet for new pens:</span>
@@ -256,6 +292,12 @@
   <div class="wrap">
     <div class="group" id="shapes"><span>Shape</span></div>
     <div class="group" id="formats"><span>Copy as</span></div>
+    <div class="group" id="font-formats" hidden><span>Copy as</span></div>
+    <div class="group" id="icon-weights" hidden><span>Weight</span></div>
+    <div class="group" id="icon-formats" hidden><span>Copy as</span></div>
+    <div class="group" id="icon-search" hidden>
+      <input class="search" id="search" type="search" placeholder="Search icons" aria-label="Search icons" autocomplete="off">
+    </div>
   </div>
 </div>
 
@@ -266,22 +308,31 @@
 <script>
 (() => {
   // Categories come from manifest.json; these only fix up display names
-  const LABELS = { all: "Everything", "interior-design": "Interior design", pokemon: "Pokémon", vids: "Video", svg: "SVG" };
+  const LABELS = { all: "Everything", "interior-design": "Interior design", pokemon: "Pokémon", vids: "Video", svg: "SVG", fonts: "Fonts", icons: "Icons" };
+  const LIBRARY = ["fonts", "icons"];   // not files: never part of "Everything", no shapes
   const label = key => LABELS[key] || key.charAt(0).toUpperCase() + key.slice(1).replace(/-/g, " ");
   let CATS = [];
   const SHAPES = [["all", "All"], ["cinema", "Cinema"], ["landscape", "Landscape"], ["portrait", "Portrait"], ["square", "Square"]];
   const FORMATS = [["url", "URL"], ["html", "HTML"], ["css", "CSS"], ["svg", "Inline SVG"]];
 
-  const state = { cat: "all", shape: "all", format: "url" };
+  const FONT_FORMATS = [["link", "HTML link"], ["import", "CSS @import"], ["family", "font-family"]];
+  const ICON_FORMATS = [["svg", "Inline SVG"], ["url", "URL"], ["html", "HTML"]];
+  const WEIGHTS = [["regular", "Regular"], ["thin", "Thin"], ["light", "Light"], ["bold", "Bold"], ["fill", "Fill"], ["duotone", "Duotone"]];
+  const CHOICES = { format: FORMATS, fontFormat: FONT_FORMATS, iconFormat: ICON_FORMATS, weight: WEIGHTS };
+
+  const state = { cat: "all", shape: "all", format: "url", fontFormat: "link", iconFormat: "svg", weight: "regular", query: "" };
   try {
     const saved = JSON.parse(localStorage.getItem("fpo-media") || "{}");
-    if (FORMATS.some(f => f[0] === saved.format)) state.format = saved.format;
+    for (const k in CHOICES) if (CHOICES[k].some(f => f[0] === saved[k])) state[k] = saved[k];
   } catch (e) {}
+  const remember = () => {
+    try { localStorage.setItem("fpo-media", JSON.stringify(Object.fromEntries(Object.keys(CHOICES).map(k => [k, state[k]])))); } catch (e) {}
+  };
   const fromHash = new URLSearchParams(location.hash.slice(1));
   if (SHAPES.some(s => s[0] === fromHash.get("shape"))) state.shape = fromHash.get("shape");
 
   const $ = id => document.getElementById(id);
-  let manifest, base;
+  let manifest, base, fonts, icons;
 
   // Outline drawn at each shape's real proportions
   const RATIO = { cinema: [21, 10], landscape: [15, 10], portrait: [9, 12], square: [11, 11] };
@@ -306,6 +357,12 @@
     } else if (value === "vids") {
       thumb = `<video src="vids/square/vid-2.mp4#t=1" muted playsinline preload="metadata" aria-hidden="true"></video>`;
       meta = `${clips} clips`;
+    } else if (value === "fonts") {
+      thumb = `<span class="glyph" aria-hidden="true">Aa</span>`;
+      meta = `${fonts.fonts.length} fonts`;
+    } else if (value === "icons") {
+      thumb = `<span class="glyph" aria-hidden="true"><i class="ico" style="--src:url('${iconUrl("shapes", "regular")}');width:24px;height:24px;background:#1B2430"></i></span>`;
+      meta = `${icons.icons.length.toLocaleString("en")} icons`;
     } else if (value === "svg") {
       const list = manifest.svgs["svg/shapes/starburst"] || Object.values(manifest.svgs)[0];
       thumb = `<img class="art" src="${list[0].src}" alt="" width="44" height="44" decoding="async">`;
@@ -327,9 +384,11 @@
       if (fill) fill(b, value, text); else { b.className = "chip"; b.textContent = text; }
       b.addEventListener("click", () => {
         state[key] = value;
-        if (key === "format") { try { localStorage.setItem("fpo-media", JSON.stringify({ format: value })); } catch (e) {} }
+        if (key in CHOICES) remember();
         else history.replaceState(null, "", "#" + new URLSearchParams({ show: state.cat, shape: state.shape }));
-        sync(); if (key !== "format") render();
+        sync();
+        // Copy formats change what a click copies, not what is shown
+        if (!["format", "fontFormat", "iconFormat"].includes(key)) render();
       });
       el.appendChild(b);
     }
@@ -337,7 +396,7 @@
 
   function shapesFor(cat) {
     if (cat === "vids") return Object.keys(manifest.videos);
-    if (cat === "svg") return [];
+    if (cat === "svg" || LIBRARY.includes(cat)) return [];
     if (cat === "all") return SHAPES.slice(1).map(s => s[0]);
     return Object.keys(manifest.images[cat]);
   }
@@ -350,11 +409,17 @@
       b.setAttribute("aria-pressed", b.dataset.value === state.shape);
       b.disabled = b.dataset.value !== "all" && !available.includes(b.dataset.value);
     }
-    for (const b of document.querySelectorAll("#formats .chip")) b.setAttribute("aria-pressed", b.dataset.value === state.format);
+    const groupKeys = { formats: "format", "font-formats": "fontFormat", "icon-formats": "iconFormat", "icon-weights": "weight" };
+    for (const [id, key] of Object.entries(groupKeys))
+      for (const b of document.querySelectorAll(`#${id} .chip`)) b.setAttribute("aria-pressed", b.dataset.value === state[key]);
+    const mode = LIBRARY.includes(state.cat) ? state.cat : "media";
+    $("shapes").hidden = $("formats").hidden = mode !== "media";
+    $("font-formats").hidden = mode !== "fonts";
+    $("icon-weights").hidden = $("icon-formats").hidden = $("icon-search").hidden = mode !== "icons";
   }
 
   function groups() {
-    const cats = state.cat === "all" ? CATS.slice(1).map(c => c[0]) : [state.cat];
+    const cats = state.cat === "all" ? CATS.slice(1).map(c => c[0]).filter(c => !LIBRARY.includes(c)) : [state.cat];
     const out = [];
     for (const cat of cats) {
       if (cat === "svg") {
@@ -459,8 +524,107 @@
     return b;
   }
 
+  // ---- Fonts and icons ----
+
+  // Previews load only when scrolled near: a font's stylesheet, an icon's SVG
+  const loadedSheets = new Set();
+  const lazy = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const el = e.target; lazy.unobserve(el);
+      if (el.dataset.sheet && !loadedSheets.has(el.dataset.sheet)) {
+        loadedSheets.add(el.dataset.sheet);
+        const l = document.createElement("link"); l.rel = "stylesheet"; l.href = el.dataset.sheet;
+        document.head.appendChild(l);
+      }
+      if (el.dataset.icon) el.style.setProperty("--src", `url("${el.dataset.icon}")`);
+    }
+  }, { rootMargin: "600px 0px" });
+
+  const FALLBACK = { Serif: "serif", Slab: "serif", Mono: "monospace", Script: "cursive" };
+  const SHORT = { "SIL Open Font License": "OFL", "ITF Free Font License": "ITF" };
+
+  function fontSnippet(f) {
+    if (state.fontFormat === "import") return `@import url("${f.url}");`;
+    if (state.fontFormat === "family") return `font-family: "${f.name}", ${FALLBACK[f.category] || "sans-serif"};`;
+    return `<link rel="stylesheet" href="${f.url}">`;
+  }
+
+  function fontCard(f) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "font";
+    b.setAttribute("aria-label", `Copy ${f.name}`);
+    const meta = [f.category, f.weights, f.italic && "italic", f.variable && "variable", SHORT[f.license] || f.license].filter(Boolean).join(" · ");
+    b.innerHTML = `<b style="font-family:'${f.name}', ${FALLBACK[f.category] || "sans-serif"}">${f.name}</b><span>${meta}</span>${CROP}`;
+    b.dataset.sheet = f.url; lazy.observe(b);
+    b.addEventListener("click", async () => {
+      const ok = await copy(fontSnippet(f));
+      const as = FONT_FORMATS.find(x => x[0] === state.fontFormat)[1];
+      toast(ok ? `Copied <b>${f.name}</b> as ${as}` : "Couldn't copy. Your browser blocked clipboard access.");
+      b.classList.add("copied"); setTimeout(() => b.classList.remove("copied"), 900);
+    });
+    return b;
+  }
+
+  function renderFonts(out) {
+    const from = src => fonts.fonts.filter(f => f.source === src);
+    const parts = [
+      { title: "Fontshare", items: from("Fontshare"),
+        note: "Each link loads the font from Fontshare's servers; no font files live in this repo. Fonts marked ITF are for your own sites only: a client needs their own copy from fontshare.com. OFL fonts have no such limit." },
+      { title: "Google Fonts", items: from("Google Fonts"), note: "Loads from Google's servers." },
+    ];
+    for (const p of parts) {
+      if (!p.items.length) continue;
+      const s = document.createElement("section");
+      s.innerHTML = `<h2>${p.title} <small>${p.items.length} ${p.items.length === 1 ? "font" : "fonts"}</small></h2><p class="note">${p.note}</p>`;
+      const grid = document.createElement("div"); grid.className = "grid"; grid.dataset.shape = "font";
+      for (const f of p.items) grid.appendChild(fontCard(f));
+      s.appendChild(grid); out.appendChild(s);
+    }
+  }
+
+  const iconUrl = (name, weight) => `${icons.base}${weight}/${name}${weight === "regular" ? "" : "-" + weight}.svg`;
+
+  function iconSnippet(name) {
+    const url = iconUrl(name, state.weight);
+    if (state.iconFormat === "url") return url;
+    if (state.iconFormat === "html") return `<img src="${url}" alt="" width="24" height="24">`;
+    return svgText(url);
+  }
+
+  function iconTile(icon) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tile";
+    b.setAttribute("aria-label", `Copy ${icon.name}`);
+    b.innerHTML = `<div class="frame" style="--ar:1/1"><i class="ico" aria-hidden="true"></i>${CROP}</div><div class="cap"><b>${icon.name}</b></div>`;
+    const ico = b.querySelector(".ico");
+    ico.dataset.icon = iconUrl(icon.name, state.weight); lazy.observe(ico);
+    b.addEventListener("click", async () => {
+      const ok = await copy(iconSnippet(icon.name));
+      const as = ICON_FORMATS.find(x => x[0] === state.iconFormat)[1];
+      toast(ok ? `Copied <b>${icon.name}</b>, ${state.weight}, as ${as}` : "Couldn't copy. Your browser blocked clipboard access.");
+      b.classList.add("copied"); setTimeout(() => b.classList.remove("copied"), 900);
+    });
+    return b;
+  }
+
+  function renderIcons(out) {
+    const q = state.query.trim().toLowerCase();
+    const hit = i => !q || i.name.includes(q) || i.tags.some(t => t.includes(q)) || i.categories.some(c => c.includes(q));
+    const list = icons.icons.filter(hit);
+    const s = document.createElement("section");
+    s.innerHTML = `<h2>Phosphor, ${state.weight} <small>${list.length.toLocaleString("en")} icons · v${icons.version} · MIT</small></h2>
+      <p class="note">Served by jsDelivr, pinned to version ${icons.version}. Inline SVG uses currentColor, so it takes the text colour around it.</p>`;
+    if (!list.length) { out.appendChild(s); out.insertAdjacentHTML("beforeend", `<p class="empty">No icon matches “${q.replace(/</g, "&lt;")}”.</p>`); return; }
+    const grid = document.createElement("div"); grid.className = "grid"; grid.dataset.shape = "icon";
+    for (const i of list) grid.appendChild(iconTile(i));
+    s.appendChild(grid); out.appendChild(s);
+  }
+
   function render() {
     const out = $("out"); out.textContent = "";
+    if (state.cat === "fonts") return renderFonts(out);
+    if (state.cat === "icons") return renderIcons(out);
     const gs = groups();
     if (!gs.length) { out.innerHTML = `<p class="empty">Nothing in that shape. Pick another shape or show everything.</p>`; return; }
     for (const g of gs) {
@@ -481,12 +645,20 @@
     toast(ok ? "Copied the <b>reset.css</b> URL" : "Couldn't copy. Your browser blocked clipboard access.");
   });
   chips($("formats"), FORMATS, "format");
+  chips($("font-formats"), FONT_FORMATS, "fontFormat");
+  chips($("icon-weights"), WEIGHTS, "weight");
+  chips($("icon-formats"), ICON_FORMATS, "iconFormat");
+  let searchTimer;
+  $("search").addEventListener("input", e => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { state.query = e.target.value; render(); }, 120);
+  });
 
-  fetch("manifest.json")
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(m => {
-      manifest = m; base = m.base;
-      CATS = ["all", ...Object.keys(m.images), "vids", ...(m.svgs ? ["svg"] : [])].map(k => [k, label(k)]);
+  const json = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  Promise.all([json("manifest.json"), json("fonts/fonts.json").catch(() => null), json("icons/phosphor.json").catch(() => null)])
+    .then(([m, f, i]) => {
+      manifest = m; base = m.base; fonts = f; icons = i;
+      CATS = ["all", ...Object.keys(m.images), "vids", ...(m.svgs ? ["svg"] : []), ...(f ? ["fonts"] : []), ...(i ? ["icons"] : [])].map(k => [k, label(k)]);
       if (CATS.some(c => c[0] === fromHash.get("show"))) state.cat = fromHash.get("show");
       chips($("cats"), CATS, "cat", fillCat); sync(); render();
       const row = $("cats"), active = row.querySelector('[aria-pressed="true"]');

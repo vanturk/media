@@ -1,10 +1,11 @@
 # media
 
-Placeholder (FPO) images, videos and SVGs for CodePen and HTML prototypes, served from GitHub Pages so every file has a stable public URL.
+Placeholder (FPO) images, videos and SVGs for CodePen and HTML prototypes, served from GitHub Pages so every file has a stable public URL. Also a font and icon library, so any pen or prototype can use them without copying files in.
 
 - **Gallery:** https://vanturk.github.io/media/ (click any file to copy its URL, an HTML tag, a CSS background or, for SVGs, the markup itself)
 - **File list:** https://vanturk.github.io/media/manifest.json
 - **Starter stylesheet:** https://vanturk.github.io/media/reset.css
+- **Font list:** https://vanturk.github.io/media/fonts/fonts.json · **Icon list:** https://vanturk.github.io/media/icons/phosphor.json
 
 ## What's in here
 
@@ -27,6 +28,8 @@ media/
 ├── svg/              arrows/set-1 … set-5 (8 each) · shapes/ · vector/ · 2 loose files
 │   ├── shapes/       abstract (37) · geometric (29) · line (11) · starburst (32)
 │   └── vector/       fish (15) · flowers (12) · insects (24) · leaf (18)
+├── fonts/            fonts.json: 100 fonts with their Fontshare or Google Fonts link (no font files)
+├── icons/            phosphor.json: names, tags and categories of the 1,512 Phosphor icons (files come from jsDelivr)
 ├── reset.css
 └── manifest.json
 ```
@@ -97,6 +100,39 @@ document.querySelector("img").src = m.base + img.src;
 
 All of these work as they are in CodePen, JSFiddle or a local HTML file.
 
+## Fonts
+
+No font files live here. `fonts/fonts.json` lists 99 Fontshare fonts and Mona Sans, each with a link that loads it from Fontshare's or Google's servers. The gallery's **Fonts** view copies the HTML link, a CSS `@import` or the `font-family` line:
+
+```html
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@1,2">
+```
+```css
+font-family: "Satoshi", sans-serif;
+```
+
+- **License.** 64 are Fontshare's own fonts under the ITF Free Font License. It allows them on your own sites but forbids hosting the files in a public repository, which is why they aren't copied here. **Not for client work:** a client needs their own copy from fontshare.com. The other 36 are open-licensed (SIL OFL) and have no such limit. Each entry in `fonts.json` names its license.
+- **Variable where possible.** A link asks for the variable font when the family has one, so every weight from one file.
+- **No `&display=swap`.** It's Fontshare's default anyway, and some URLs with it return a stale copy that also loads an unrelated font.
+- **Fira Sans** is left out on purpose (`SKIP` in the build script).
+- **For projects you keep,** copy the font files into the project rather than relying on these links. Paid fonts (At Aero, Quark and the rest) are never listed here; they stay on kayhan.me under their own web licenses.
+
+To pick up new or changed Fontshare fonts, rebuild the list (needs curl). The script tests every link and keeps one that loads only its own font:
+```bash
+python3 scripts/build-fonts.py
+```
+
+## Icons
+
+[Phosphor](https://phosphoricons.com) 2.1.1 (MIT), all six weights. The files aren't copied here: jsDelivr already serves every version of the npm package, pinned, so `icons/phosphor.json` only holds the names, tags and categories the gallery searches. The **Icons** view copies inline SVG, the URL or an `<img>` tag.
+
+```
+https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/<weight>/<name>.svg          (regular)
+https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/<weight>/<name>-<weight>.svg (thin, light, bold, fill, duotone)
+```
+
+Inline SVG uses `fill="currentColor"`, so it takes the text colour around it.
+
 ## Adding or changing files
 
 1. Settle file sizes **before** committing. Git keeps every version of every file, so replacing a file later still leaves the old copy in the repo's size.
@@ -134,4 +170,4 @@ Checked October 2026. See [GitHub Pages limits](https://docs.github.com/en/pages
 ## What not to use
 
 - **raw.githubusercontent.com links.** They aren't a CDN, can be rate-limited, and some file types come back with the wrong content type.
-- **jsDelivr for the videos.** Its [terms](https://raw.githubusercontent.com/jsdelivr/jsdelivr/master/Terms%20of%20Use.md) rule out general media hosting.
+- **jsDelivr for the videos or images.** It is fine for npm packages like Phosphor, but its [terms](https://raw.githubusercontent.com/jsdelivr/jsdelivr/master/Terms%20of%20Use.md) rule out general media hosting.
