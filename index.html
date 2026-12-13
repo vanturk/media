@@ -285,9 +285,6 @@
       <span>Generic design system tokens and fonts:</span>
       <a href="tokens/generic.css">generic.css</a>
       <button type="button" class="chip" id="copy-tokens">Copy link</button>
-      <span>Starter page:</span>
-      <a href="starter.html">starter.html</a>
-      <button type="button" class="chip" id="copy-starter">Copy HTML</button>
     </p>
   </div>
 </header>
@@ -655,10 +652,6 @@
   $("copy-tokens").addEventListener("click", async () => {
     const ok = await copy(`<link rel="stylesheet" href="${base || "https://vanturk.github.io/media/"}tokens/generic.css">`);
     toast(ok ? "Copied the <b>generic.css</b> link" : "Couldn't copy. Your browser blocked clipboard access.");
-  });
-  $("copy-starter").addEventListener("click", async () => {
-    const ok = await copy(svgText("starter.html"));   // fetched on click, handed over as a promise like inline SVGs
-    toast(ok ? "Copied <b>starter.html</b>. Paste it into a new pen's HTML or a new file." : "Couldn't copy. Your browser blocked clipboard access.");
   });
   chips($("formats"), FORMATS, "format");
   chips($("font-formats"), FONT_FORMATS, "fontFormat");

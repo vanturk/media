@@ -6,7 +6,6 @@ Placeholder (FPO) images, videos and SVGs for CodePen and HTML prototypes, serve
 - **File list:** https://vanturk.github.io/media/manifest.json
 - **Starter stylesheet:** https://vanturk.github.io/media/reset.css (its own token set, kept for older pens)
 - **Generic design system tokens and fonts:** https://vanturk.github.io/media/tokens/generic.css
-- **Starter page:** https://vanturk.github.io/media/starter.html (the gallery's Copy HTML button copies it)
 - **Font list:** https://vanturk.github.io/media/fonts/fonts.json · **Icon list:** https://vanturk.github.io/media/icons/phosphor.json
 
 ## What's in here
@@ -33,7 +32,6 @@ media/
 ├── fonts/            fonts.json: 100 fonts with their Fontshare or Google Fonts link (no font files)
 ├── icons/            phosphor.json: names, tags and categories of the 1,512 Phosphor icons (files come from jsDelivr)
 ├── tokens/           generic.css: the Generic design system's tokens as CSS variables, plus its two Fontshare fonts
-├── starter.html      a new-experiment starter: tokens, type styles, icons, placeholder images, an about dialog
 ├── reset.css
 └── manifest.json
 ```
@@ -137,7 +135,7 @@ https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/<weight>/<name>-<
 
 Inline SVG uses `fill="currentColor"`, so it takes the text colour around it.
 
-## Design system tokens and the starter
+## Design system tokens
 
 `tokens/generic.css` is the Generic design system (a private Claude artifact) as one CSS file: 233 colours, the font sizes, spacing, radius and layout values, `--font-display` (Cabinet Grotesk), `--font-sans` (Satoshi) and `--font-mono`, with `@import`s that load the two typefaces from Fontshare. Link it and every token is a variable:
 
@@ -150,7 +148,7 @@ It's generated, so change the design system, download its `project/tokens.json`,
 python3 scripts/build-tokens.py <path to tokens.json> tokens/generic.css
 ```
 
-`starter.html` is a new-experiment page built on it: a sticky bar with the story behind an info icon, a headline, lead and button, a 1/2/3-column card grid with placeholder images, and Phosphor icons inlined. Copy it from the gallery, paste, and start replacing.
+New experiments don't start here: they start from [taffie](https://github.com/vanturk/taffie) (private), whose `add` writes a starter page on kayhan.me's fluid scale and links fonts, images and icons from this hub.
 
 ## Adding or changing files
 
