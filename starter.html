@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starter</title>
+
+<!-- Generic design system: every token as a CSS variable, plus Cabinet Grotesk and Satoshi from Fontshare.
+     Another typeface: copy its link from https://vanturk.github.io/media/ (Fonts) and change --font-display / --font-sans below. -->
+<link rel="stylesheet" href="https://vanturk.github.io/media/tokens/generic.css">
+
+<style>
+  /* Small reset */
+  *, *::before, *::after { box-sizing: border-box; }
+  body, h1, h2, h3, p, figure, dialog { margin: 0; }
+  img { display: block; max-width: 100%; height: auto; }
+  button { font: inherit; color: inherit; }
+
+  :root {
+    --ground: var(--neutral-white);
+    --ink: var(--neutral-black);
+    --ink-soft: var(--cool-gray-600);   /* 7.4:1 on the ground */
+    --card: var(--cool-gray-100);
+    --focus: var(--blue-600);
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font: 400 var(--fs-body) / 1.55 var(--font-sans);
+  }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-xs); }
+
+  /* Type, from the design system's styles */
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; }
+  h1 { font-size: var(--fs-h1); font-weight: 700; letter-spacing: -0.03em; }
+  h2 { font-size: var(--fs-h2); font-weight: 650; letter-spacing: -0.01em; }
+  h3 { font-size: var(--fs-h3); font-weight: 650; letter-spacing: -0.01em; }
+  .lead { font-size: var(--fs-lead); color: var(--ink-soft); max-width: var(--measure); }
+  small, .small { font-size: var(--fs-min); font-weight: 500; }
+
+  /* Layout */
+  .bar {
+    position: sticky; top: 0; z-index: 1;
+    height: var(--bar-h); padding: 0 var(--gap-6);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--ground); border-bottom: 1px solid var(--cool-gray-200);
+  }
+  .bar b { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 700; }
+  main { padding: var(--gap-12) var(--gap-6) var(--gap-16); display: grid; gap: var(--gap-12); max-width: 1200px; margin: 0 auto; }
+  .intro { display: grid; gap: var(--gap-4); }
+
+  /* Cards: 1, 2 or 3 columns */
+  .cards { display: grid; gap: var(--gap-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .card { background: var(--card); border-radius: var(--radius); overflow: hidden; display: grid; }
+  .card img { aspect-ratio: 3 / 2; object-fit: cover; width: 100%; }
+  .card div { padding: var(--gap-4) var(--gap-4) var(--gap-6); display: grid; gap: var(--gap-2); }
+  .card p { color: var(--ink-soft); }
+
+  /* Controls and icons (Phosphor, regular weight: copy more from the media hub's Icons view) */
+  .icon { width: 1.25em; height: 1.25em; flex: none; }
+  .button {
+    display: inline-flex; align-items: center; gap: var(--gap-2);
+    min-height: 44px; padding: var(--gap-2) var(--gap-4);
+    border: 0; border-radius: var(--radius); cursor: pointer;
+    background: var(--ink); color: var(--ground); font-weight: 500;
+    justify-self: start;
+  }
+  .icon-button {
+    display: grid; place-items: center; width: 44px; height: 44px;
+    border: 0; border-radius: var(--radius); background: transparent; cursor: pointer;
+  }
+  .icon-button:hover { background: var(--cool-gray-100); }
+
+  dialog { max-width: min(560px, 100% - 2 * var(--gap-6)); padding: var(--gap-8); border: 0; border-radius: var(--radius); color: var(--ink); }
+  dialog::backdrop { background: var(--black-opacity-50); }
+  dialog p + p { margin-top: var(--gap-3); }
+  dialog form { margin-top: var(--gap-6); }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <b>Starter</b>
+  <!-- The story behind the experiment sits behind this icon, not in front of the interaction -->
+  <button class="icon-button" type="button" aria-label="About this experiment" onclick="document.getElementById('about').showModal()">
+    <svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg>
+  </button>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>A headline in Cabinet Grotesk</h1>
+    <p class="lead">A lead paragraph in Satoshi. Everything on this page comes from links: tokens, fonts, icons and images.</p>
+    <button class="button" type="button">
+      Start
+      <svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>
+    </button>
+  </section>
+
+  <section class="cards" aria-label="Cards">
+    <!-- Placeholder images: copy more from https://vanturk.github.io/media/ -->
+    <article class="card">
+      <img src="https://vanturk.github.io/media/buildings/landscape/2.webp" alt="" width="1200" height="800">
+      <div><h3>First card</h3><p>Body text in Satoshi, kept short.</p><small>Label, 14px</small></div>
+    </article>
+    <article class="card">
+      <img src="https://vanturk.github.io/media/interior-design/landscape/1.webp" alt="" width="2000" height="1350" loading="lazy">
+      <div><h3>Second card</h3><p>Body text in Satoshi, kept short.</p><small>Label, 14px</small></div>
+    </article>
+    <article class="card">
+      <img src="https://vanturk.github.io/media/veggies/landscape/2.webp" alt="" width="1200" height="900" loading="lazy">
+      <div><h3>Third card</h3><p>Body text in Satoshi, kept short.</p><small>Label, 14px</small></div>
+    </article>
+  </section>
+</main>
+
+<dialog id="about" aria-labelledby="about-title">
+  <h2 id="about-title">About this experiment</h2>
+  <p>What it is, why it exists, and what to try first.</p>
+  <p>Replace this with the story.</p>
+  <form method="dialog"><button class="button">Close</button></form>
+</dialog>
+
+</body>
+</html>
